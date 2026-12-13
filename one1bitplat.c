@@ -350,6 +350,8 @@ void createlevel(int level[12][16]){
 	        addenemy(j*50 + 13, 550-(i*50), 0);
 	    else if (level[i][j] == 4)
 	        addenemy(j*50 + 13, 550-(i*50), 1);
+	    else if (level[i][j] == 4)
+	        addenemy(j*50 + 13, 550-(i*50), 2);
 	}
     }
 }
@@ -533,7 +535,7 @@ int main(){
 
 		if (p.x + 24 > 799){
 		    p.x = 0;
-		    deletelevel();
+		    deletetiles();
 		    deleteenemies();
 		    level++;
 		    switch (level){
@@ -625,7 +627,7 @@ int main(){
 
 	    for (int i = 0; i < 3; i++){
 	        if (enemies[i].x != -1)
-		    rect(&Buffer, enemies[i].x, enemies[i].y, 25, 50, 0xff0000);
+		    rect(&Buffer, enemies[i].x, enemies[i].y, 25, 25+(25*(enemies[i].type != 2)), 0xff0000);
 		else
 		    break;
 	    }
