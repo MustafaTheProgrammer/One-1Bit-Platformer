@@ -1,6 +1,5 @@
 //to-do:
-//game restarting
-//coins to collect
+//art
 //end
 
 #include <X11/Xlib.h>
@@ -26,6 +25,11 @@ struct tile{
     int type;
 } tiles[50];
 
+int coinx = -1;
+int coiny = -1;
+int coincollect = 0;
+int coins = 0;
+
 struct enemy{
     int x;
     int y;
@@ -34,6 +38,13 @@ struct enemy{
     int timer;
     int type;
 } enemies[3];
+
+int coin[6][6] = {{0,0,1,1,0,0},
+                  {0,1,1,1,1,0},
+                  {1,1,1,1,1,1},
+                  {1,1,1,1,1,1},
+                  {0,1,1,1,1,0},
+                  {0,0,1,1,0,0}};
 
 int level1[12][16] = {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	      {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -263,8 +274,9 @@ void addtile(int x, int y, int type){
 }
 
 void deletetiles(){
-    for (int i = 0; i < 50; i++)
+    for (int i = 0; i < 50; i++){
 	tiles[i].x = -1;
+    }
 }
 
 
@@ -300,38 +312,30 @@ void rect(buffer *Buffer, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t c
     }
 }
 
-void blit(buffer *Buffer, int w, int h, char sprite[h][w], int32_t x, int32_t y, int hflip, int vflip, int scale){
+void blit(buffer *Buffer, int w, int h, int sprite[h][w], int32_t x, int32_t y, int hflip, int vflip, int scale){
     for (int i = y; i < y+h; i++){
         for (int j = x; j < x+w; j++){
 	    if (hflip == 0 && vflip == 0){
 	    	switch (sprite[i-y][abs(j-(x+(h-1)))]){
-			case '0': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
-			break;
-			case '1': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0xffffff);
+			case 1: rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
 			break;
 	    	}
 	    }
 	    else if (hflip == 1 && vflip == 0){
 	    	switch (sprite[i-y][j-x]){
-			case '0': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
-			break;
-			case '1': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0xffffff);
+			case 1: rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
 			break;
 	    	}
 	    }
 	    else if (hflip == 0 && vflip == 1){
 	    	switch (sprite[abs(i-(y+(h-1)))][abs(j-(x+(w-1)))]){
-		        case '0': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
-			break;
-			case '1': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0xffffff);
+			case 1: rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
 			break;
 	    	}
 	    }
 	    else if (hflip == 1 && vflip == 1){
 	    	switch (sprite[abs(i-(y+(h-1)))][j-x]){
-			case '0': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
-			break;
-			case '1': rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0xffffff);
+			case 1: rect(Buffer, x + (scale * (j-x)), y + (scale * (i-y)), scale, scale,  0x000000);
 			break;
 	    	}
 	    }
@@ -350,8 +354,11 @@ void createlevel(int level[12][16]){
 	        addenemy(j*50 + 13, 550-(i*50), 0);
 	    else if (level[i][j] == 4)
 	        addenemy(j*50 + 13, 550-(i*50), 1);
-	    else if (level[i][j] == 4)
+	    else if (level[i][j] == 5)
 	        addenemy(j*50 + 13, 550-(i*50), 2);
+	    else if (level[i][j] == 6){
+	        coinx = j*50 + 13; coiny = 550-(i*50); coincollect = 0;
+	    }
 	}
     }
 }
@@ -425,8 +432,8 @@ int main(){
     };
 
     struct player p = {};
-    p.x = 6;
-    p.y = 50;
+    p.x = 0;
+    p.y = 100;
 
     int level = 1;
     
@@ -486,7 +493,7 @@ int main(){
 		 } break;
 	    }
 	}
-	rect(&Buffer, 0, 0, 800, 600, 0xffffff);
+	rect(&Buffer, 0, 0, 800, 600, 0x7f7f7f);
 	//update
 	if (gamestate == 0){
             if (rkey == 1){
@@ -498,9 +505,9 @@ int main(){
 	    //update
 	    if (p.lose == 0){
 	        if (rkey)
-		    p.x += 6;
+		    p.x += 7;
 	        if (lkey)
-		    p.x -= 6;
+		    p.x -= 7;
 	            if (p.x < 0)
 	                p.x = 0;
 	        for (int i = 0; i < 50; i++){
@@ -573,13 +580,31 @@ int main(){
 		}
 	    }
 	    else{
-	        if (p.y + 49 >= 0)
+	        if (p.y >= 0){
 	            p.yv -= 2;
+		    p.y += p.yv;
+		}
 		else{
 		    p.lose++;
-		    if (p.lose){
-		        //stuff
+		    if (p.lose == 15){
+		        deletetiles();
+			deleteenemies();
+			createlevel(level1);
+			p.x = 0;
+			p.y = 100;
+			p.yv = 0;
+			p.lose = 0;
+			level = 1;
+			coins = 0;
+			coincollect = 0;
 		    }
+		}
+	    }
+
+	    if (coinx != -1){
+	        if (aabb(p.x, p.y, p.x + 24, p.y + 49, coinx, coiny, coinx + 25, coiny + 25) && coincollect == 0){
+		    coincollect = 1;
+		    coins++;
 		}
 	    }
 
@@ -587,12 +612,14 @@ int main(){
 	        if (enemies[i].x != -1){
 		    if (enemies[i].type == 0){
 		        enemies[i].x += enemies[i].xv;
-
 			for (int j = 0; j < 50; j++){
-			    if (aabb(enemies[i].x, enemies[i].y, enemies[i].x + 24, enemies[i].y + 49, tiles[j].x, tiles[j].y, tiles[j].x + 49, tiles[j].y + 49) && tiles[j].type == 1 || tiles[j].type == 2){
+			    if (aabb(enemies[i].x, enemies[i].y, enemies[i].x + 24, enemies[i].y + 49, tiles[j].x, tiles[j].y, tiles[j].x + 49, tiles[j].y + 49) && tiles[j].type == 0 || tiles[j].type == 1){
 			        enemies[i].xv *= -1;
 			    }
 			}
+			if (enemies[i].x <= 0 || enemies[i].x + 24 >= 799)
+			    enemies[i].xv *= -1;
+
 		    }
 		    if (enemies[i].type == 1){
 		        enemies[i].timer++;
@@ -606,7 +633,7 @@ int main(){
 		        }
 		    }
 
-		    if (aabb(p.x, p.y, p.x + 24, p.y + 49, enemies[i].x, enemies[i].y, enemies[i].x + 49, enemies[i].y + 49) && p.lose == 0){
+		    if (aabb(p.x, p.y, p.x + 24, p.y + 49, enemies[i].x, enemies[i].y, enemies[i].x + 24, enemies[i].y + (24+(25*(enemies[i].type != 2)))) && p.lose == 0){
 		        p.lose = 1;
 			p.yv = 14;
 		    }
@@ -616,14 +643,17 @@ int main(){
 	    }
 
 	    //render
-	    rect(&Buffer, p.x, p.y, 25, 50, 0x000000);
-
 	    for (int i = 0; i < 50; i++){
-	        if (tiles[i].x != -1 && tiles[i].type == 0)
-		    rect(&Buffer, tiles[i].x, tiles[i].y, 50, 50, 0x000000);
+	        if (tiles[i].x != -1){
+		    if (tiles[i].type == 0)
+		        rect(&Buffer, tiles[i].x, tiles[i].y, 50, 50, 0x000000);
+		}
 		else
 	            break;
 	    }
+
+	    if (coinx != -1 && coincollect == 0)
+		blit(&Buffer, 6, 6, coin, coinx, coiny, 0, 0, 8);
 
 	    for (int i = 0; i < 3; i++){
 	        if (enemies[i].x != -1)
@@ -631,6 +661,9 @@ int main(){
 		else
 		    break;
 	    }
+
+            if (p.y >= 0)
+	        rect(&Buffer, p.x, p.y, 25, 50, 0x000000);
 	}
 
 	int sourcex = 0;
