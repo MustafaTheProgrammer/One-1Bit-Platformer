@@ -39,12 +39,44 @@ struct enemy{
     int type;
 } enemies[3];
 
-int coin[6][6] = {{0,0,1,1,0,0},
-                  {0,1,1,1,1,0},
-                  {1,1,1,1,1,1},
-                  {1,1,1,1,1,1},
-                  {0,1,1,1,1,0},
-                  {0,0,1,1,0,0}};
+int playeridle[8][8] = {{0,0,0,1,1,0,0,0},
+	                {0,0,0,1,1,0,0,0},
+	                {0,1,1,1,1,1,1,0},
+	                {1,0,1,1,1,1,0,1},
+	                {1,0,1,1,1,1,0,1},
+	                {0,0,1,1,1,1,0,0},
+	                {0,0,1,0,0,1,0,0},
+	                {0,0,1,0,0,1,0,0}};
+
+
+int playerwalk[8][8] = {{0,0,0,1,1,0,0,0},
+	                {0,0,0,1,1,0,0,0},
+	                {0,1,1,1,1,1,1,0},
+	                {1,0,1,1,1,1,0,1},
+	                {0,0,1,1,1,1,0,0},
+	                {0,0,1,1,1,1,0,0},
+	                {0,1,0,0,0,0,1,0},
+	                {1,0,0,0,0,0,0,1}};
+
+
+int playerlose[8][8] = {{0,1,0,1,1,0,1,0},
+	                {0,1,0,1,1,0,1,0},
+	                {0,1,1,1,1,1,1,0},
+	                {0,0,1,1,1,1,0,0},
+	                {0,0,1,1,1,1,0,0},
+	                {0,0,1,1,1,1,0,0},
+	                {0,1,0,0,0,0,1,0},
+	                {1,0,0,0,0,0,0,1}};
+
+int coin[4][4] = {{0,1,1,0},
+                  {1,1,1,1},
+                  {1,1,1,1},
+                  {0,1,1,0}};
+
+int spike[4][4] = {{0,0,1,0},
+                   {0,1,1,0},
+                   {0,1,1,1},
+                   {1,1,1,1}};
 
 int level1[12][16] = {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	      {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -504,12 +536,24 @@ int main(){
 	else if (gamestate == 1){
 	    //update
 	    if (p.lose == 0){
-	        if (rkey)
+	        if (rkey){
+		    p.timer++;
+		    if (p.timer == 5)
+			p.timer = 0;
 		    p.x += 7;
-	        if (lkey)
-		    p.x -= 7;
+		}
+	        if (lkey){
+		    p.timer++;
+		    if (p.timer == 5)
+		        p.timer = 0;
+	            p.x -= 7;
 	            if (p.x < 0)
 	                p.x = 0;
+		}
+
+                if (rkey == 0 && lkey == 0)
+	            p.timer = 0;
+
 	        for (int i = 0; i < 50; i++){
 	            if (aabb(p.x, p.y, p.x + 24, p.y + 49, tiles[i].x, tiles[i].y, tiles[i].x + 49, tiles[i].y + 49) && tiles[i].type == 0){
 		        if (rkey)
@@ -653,17 +697,31 @@ int main(){
 	    }
 
 	    if (coinx != -1 && coincollect == 0)
-		blit(&Buffer, 6, 6, coin, coinx, coiny, 0, 0, 8);
+		blit(&Buffer, 4, 4, coin, coinx, coiny, 0, 0, 8);
 
 	    for (int i = 0; i < 3; i++){
-	        if (enemies[i].x != -1)
-		    rect(&Buffer, enemies[i].x, enemies[i].y, 25, 25+(25*(enemies[i].type != 2)), 0xff0000);
+	        if (enemies[i].x != -1){
+		    if (enemies[i].type == 2)
+			blit(&Buffer, 4, 4, spike, enemies[i].x, enemies[i].y, 0, 1, 8);
+		}
 		else
 		    break;
 	    }
 
-            if (p.y >= 0)
-	        rect(&Buffer, p.x, p.y, 25, 50, 0x000000);
+            if (p.y >= 0){
+	        if (p.lose == 0){
+		    if (p.fall > 0)
+			blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
+		    else
+			if (p.timer > 0 && p.timer <= 2)
+			    blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
+		        else
+			    blit(&Buffer, 8, 8, playeridle, p.x - 13, p.y, 0, 1, 8);
+		}
+		else
+		    blit(&Buffer, 8, 8, playerlose, p.x - 13, p.y, 0, 1, 8);
+	    }
+	        
 	}
 
 	int sourcex = 0;
