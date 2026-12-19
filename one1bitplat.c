@@ -78,6 +78,37 @@ int spike[4][4] = {{0,0,1,0},
                    {0,1,1,1},
                    {1,1,1,1}};
 
+
+int zero[4][4] = {{0,1,1,0},
+                  {1,0,0,1},
+                  {1,0,0,1},
+		  {0,1,1,0}};
+
+int one[4][4] = {{0,0,1,0},
+                 {0,1,1,0},
+                 {0,0,1,0},
+                 {0,0,1,0}};
+
+int two[4][4] = {{0,1,1,0},
+                 {0,0,1,1},
+                 {0,1,0,0},
+                 {1,1,1,1}};
+
+int three[4][4] = {{1,1,1,1},
+                   {0,0,0,1},
+                   {1,1,1,1},
+                   {1,1,1,1}};
+
+int four[4][4] = {{1,0,0,1},
+                  {1,1,1,1},
+                  {0,0,0,1},
+                  {0,0,0,1}};
+
+int slash[4][4] = {{0,0,1,0},
+                   {0,0,1,0},
+                   {0,1,0,0},
+		   {0,1,0,0}};
+
 int level1[12][16] = {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	      {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	      {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
@@ -332,8 +363,10 @@ void deleteenemies(){
 }
 
 void setpixel(buffer *Buffer, int32_t x, int32_t y, uint32_t color){
-    uint32_t *pixel = (uint32_t *)((uint32_t *)Buffer->Memory + ((Buffer->Height-1) - y) * Buffer->Width + x);
-    *pixel = color;
+    if (x >= 0 && x <= 799 && y >= 0 && y <= 599){
+        uint32_t *pixel = (uint32_t *)((uint32_t *)Buffer->Memory + ((Buffer->Height-1) - y) * Buffer->Width + x);
+        *pixel = color;
+    }
 }
 
 void rect(buffer *Buffer, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t color){
@@ -540,13 +573,13 @@ int main(){
 		    p.timer++;
 		    if (p.timer == 5)
 			p.timer = 0;
-		    p.x += 7;
+		    p.x += 8;
 		}
 	        if (lkey){
 		    p.timer++;
 		    if (p.timer == 5)
 		        p.timer = 0;
-	            p.x -= 7;
+	            p.x -= 8;
 	            if (p.x < 0)
 	                p.x = 0;
 		}
@@ -720,6 +753,22 @@ int main(){
 		}
 		else
 		    blit(&Buffer, 8, 8, playerlose, p.x - 13, p.y, 0, 1, 8);
+	    }
+
+	    blit(&Buffer, 4, 4, coin, 10, 560, 0, 0, 8);
+	    blit(&Buffer, 4, 4, slash, 112, 560, 0, 0, 8);
+	    blit(&Buffer, 4, 4, four, 150, 560, 1, 1, 8);
+	    switch (coins){
+	        case 0: blit(&Buffer, 4, 4, zero, 74, 560, 0, 1, 8);
+		break;
+	        case 1: blit(&Buffer, 4, 4, one, 74, 560, 0, 1, 8);
+		break;
+	        case 2: blit(&Buffer, 4, 4, two, 74, 560, 0, 1, 8);
+		break;
+	        case 3: blit(&Buffer, 4, 4, three, 74, 560, 0, 1, 8);
+		break;
+	        case 4: blit(&Buffer, 4, 4, four, 74, 560, 0, 1, 8);
+		break;
 	    }
 	        
 	}
