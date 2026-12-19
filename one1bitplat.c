@@ -68,6 +68,37 @@ int playerlose[8][8] = {{0,1,0,1,1,0,1,0},
 	                {0,1,0,0,0,0,1,0},
 	                {1,0,0,0,0,0,0,1}};
 
+int walk1[5][11] = {{0,0,1,0,1,0,1,0,1,0,0},
+                    {0,0,1,1,1,1,1,1,1,0,1},
+                    {0,1,1,1,1,1,1,1,1,1,0},
+                    {1,0,1,1,1,1,1,1,1,0,0},
+                    {0,1,0,0,0,0,0,0,0,1,0}};
+
+int walk2[5][11] = {{0,0,1,0,1,0,1,0,1,0,0},
+                    {1,0,1,1,1,1,1,1,1,0,0},
+                    {0,1,1,1,1,1,1,1,1,1,0},
+                    {0,0,1,1,1,1,1,1,1,0,1},
+                    {0,0,1,0,0,0,0,0,1,0,0}};
+
+int jump1[8][11] = {{0,0,1,0,1,0,1,0,1,0,0},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {0,1,1,1,1,1,1,1,1,1,0},
+                    {1,0,1,1,1,1,1,1,1,0,1},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {0,0,1,0,0,0,0,0,1,0,0},
+                    {0,0,1,0,0,0,0,0,1,0,0}};
+
+int jump2[8][11] = {{0,0,1,0,1,0,1,0,1,0,0},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {1,0,1,1,1,1,1,1,1,0,1},
+                    {0,1,1,1,1,1,1,1,1,1,0},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {0,0,1,1,1,1,1,1,1,0,0},
+                    {0,1,0,0,0,0,0,0,0,1,0},
+                    {1,0,0,0,0,0,0,0,0,0,1}};
+
+
 int coin[4][4] = {{0,1,1,0},
                   {1,1,1,1},
                   {1,1,1,1},
@@ -266,7 +297,7 @@ int level12[12][16] = {{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	       {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	       {0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},
              	       {0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0},
-             	       {0,0,0,0,0,0,0,3,0,0,1,1,1,1,1,1},
+             	       {0,0,0,2,0,0,0,3,0,0,1,1,1,1,1,1},
              	       {0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1},
              	       {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1},
              	       {1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1}};
@@ -615,7 +646,7 @@ int main(){
 	        }
 
 	        if (ukey == 1 && p.fall == 0)
-		    p.yv = 21;
+		    p.yv = 22;
 
 		if (p.x + 24 > 799){
 		    p.x = 0;
@@ -674,6 +705,8 @@ int main(){
 			level = 1;
 			coins = 0;
 			coincollect = 0;
+			coinx = -1;
+			coiny = -1;
 		    }
 		}
 	    }
@@ -690,13 +723,14 @@ int main(){
 		    if (enemies[i].type == 0){
 		        enemies[i].x += enemies[i].xv;
 			for (int j = 0; j < 50; j++){
-			    if (aabb(enemies[i].x, enemies[i].y, enemies[i].x + 24, enemies[i].y + 49, tiles[j].x, tiles[j].y, tiles[j].x + 49, tiles[j].y + 49) && tiles[j].type == 0 || tiles[j].type == 1){
+			    if (aabb(enemies[i].x, enemies[i].y, enemies[i].x + 24, enemies[i].y + 49, tiles[j].x, tiles[j].y, tiles[j].x + 49, tiles[j].y + 49))
 			        enemies[i].xv *= -1;
-			    }
 			}
 			if (enemies[i].x <= 0 || enemies[i].x + 24 >= 799)
 			    enemies[i].xv *= -1;
-
+                        enemies[i].timer++;
+			if (enemies[i].timer == 5)
+		            enemies[i].timer = 0;
 		    }
 		    if (enemies[i].type == 1){
 		        enemies[i].timer++;
@@ -734,7 +768,19 @@ int main(){
 
 	    for (int i = 0; i < 3; i++){
 	        if (enemies[i].x != -1){
-		    if (enemies[i].type == 2)
+		    if (enemies[i].type == 0){
+		        if (enemies[i].timer < 3)
+			    blit(&Buffer, 11, 5, walk1, enemies[i].x-15, enemies[i].y, 0, 1, 8);
+			else
+			    blit(&Buffer, 11, 5, walk2, enemies[i].x-15, enemies[i].y, 0, 1, 8);
+		    }
+		    else if (enemies[i].type == 1){
+		        if (enemies[i].timer <= 20)
+			    blit(&Buffer, 11, 8, jump1, enemies[i].x-16, enemies[i].y, 0, 1, 8);
+		        else 
+			    blit(&Buffer, 11, 8, jump2, enemies[i].x-16, enemies[i].y, 0, 1, 8);
+		    }
+		    else if (enemies[i].type == 2)
 			blit(&Buffer, 4, 4, spike, enemies[i].x, enemies[i].y, 0, 1, 8);
 		}
 		else
@@ -761,13 +807,13 @@ int main(){
 	    switch (coins){
 	        case 0: blit(&Buffer, 4, 4, zero, 74, 560, 0, 1, 8);
 		break;
-	        case 1: blit(&Buffer, 4, 4, one, 74, 560, 0, 1, 8);
+	        case 1: blit(&Buffer, 4, 4, one, 74, 560, 1, 1, 8);
 		break;
-	        case 2: blit(&Buffer, 4, 4, two, 74, 560, 0, 1, 8);
+	        case 2: blit(&Buffer, 4, 4, two, 74, 560, 1, 1, 8);
 		break;
-	        case 3: blit(&Buffer, 4, 4, three, 74, 560, 0, 1, 8);
+	        case 3: blit(&Buffer, 4, 4, three, 74, 560, 1, 1, 8);
 		break;
-	        case 4: blit(&Buffer, 4, 4, four, 74, 560, 0, 1, 8);
+	        case 4: blit(&Buffer, 4, 4, four, 74, 560, 1, 1, 8);
 		break;
 	    }
 	        
