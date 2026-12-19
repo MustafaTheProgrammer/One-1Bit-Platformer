@@ -1,6 +1,3 @@
-//to-do:
-//end
-
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <stdio.h>
@@ -157,10 +154,10 @@ int slash[4][4] = {{0,0,1,0},
                    {0,1,0,0},
 		   {0,1,0,0}};
 
-int starttext[4][29] = {{1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,0,1,1,0,0,1,1,0,0,0,1,0,0,1},
-                        {1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,1,1,0},
-                        {1,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,1,1,0},
-                        {1,0,0,0,0,1,0,0,1,0,1,1,1,1,0,1,1,0,0,1,1,0,0,0,0,1,0,0,1}};
+int starttext[4][45] = {{1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,0,1,1,0,0,1,1,0,0,0,1,1,1,1,0,0,0,1,0,0,1,0,1,1,1,1,0,1,0,1},
+                        {1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,1,0,0,0,1,0,0,0,0,0,1,1,1,1,0,0,0,1,1,1,0,0,1,1,1,1,0,1,0,1},
+                        {1,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,1,1,0,0,1,1,0,0,0,1,0,1,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,1,0},
+                        {1,0,0,0,0,1,0,0,1,0,1,1,1,1,0,1,1,0,0,1,1,0,0,0,0,1,0,0,1,0,0,0,1,0,0,1,0,1,1,1,1,0,0,1,0}};
 
 int endtext[4][14] = {{1,1,1,1,0,1,1,0,1,0,1,1,1,0},
                       {1,1,1,1,0,1,1,0,1,0,1,0,0,1},
@@ -556,9 +553,10 @@ int main(){
 
     struct player p = {};
     p.x = 0;
-    p.y = 100;
+    p.y = 200;
 
     int level = 1;
+    int win = 0;
     
     deletetiles();
     deleteenemies();
@@ -623,118 +621,140 @@ int main(){
 	        createlevel(level1);
 		gamestate = 1;
 	    }
-	    blit(&Buffer, 29, 4, starttext, 0, 0, 1, 1, 8);
+	    blit(&Buffer, 45, 4, starttext, 0, 0, 1, 1, 8);
 	}
 	else if (gamestate == 1){
 	    //update
-	    if (p.lose == 0){
-	        if (rkey){
-		    p.timer++;
-		    if (p.timer == 5)
-			p.timer = 0;
-		    p.x += 8;
-		}
-	        if (lkey){
-		    p.timer++;
-		    if (p.timer == 5)
-		        p.timer = 0;
-	            p.x -= 8;
-	            if (p.x < 0)
-	                p.x = 0;
-		}
-
-                if (rkey == 0 && lkey == 0)
-	            p.timer = 0;
-
-	        for (int i = 0; i < 50; i++){
-	            if (aabb(p.x, p.y, p.x + 24, p.y + 49, tiles[i].x, tiles[i].y, tiles[i].x + 49, tiles[i].y + 49) && tiles[i].type == 0){
-		        if (rkey)
-		            p.x = tiles[i].x - 25;
-		        if (lkey)
-		     	    p.x = tiles[i].x + 50;
+	    if (win == 0){
+	        if (p.lose == 0){
+	            if (rkey){
+		        p.timer++;
+		        if (p.timer == 5)
+			    p.timer = 0;
+		        p.x += 8;
 		    }
-	        }
+	            if (lkey){
+		        p.timer++;
+		        if (p.timer == 5)
+		            p.timer = 0;
+	                p.x -= 8;
+	                if (p.x < 0)
+	                    p.x = 0;
+		    }
+
+                    if (rkey == 0 && lkey == 0)
+	                p.timer = 0;
+
+	            for (int i = 0; i < 50; i++){
+	                if (aabb(p.x, p.y, p.x + 24, p.y + 49, tiles[i].x, tiles[i].y, tiles[i].x + 49, tiles[i].y + 49) && tiles[i].type == 0){
+		            if (rkey)
+		                p.x = tiles[i].x - 25;
+		            if (lkey)
+		     	        p.x = tiles[i].x + 50;
+		        }
+	            }
 	   
-                p.yv -= 2;
-	        p.y += p.yv;
-	        p.fall++;
+                    p.yv -= 2;
+	            p.y += p.yv;
+	            p.fall++;
             
-	        for (int i = 0; i < 50; i++){
-	            if (aabb(p.x, p.y, p.x + 24, p.y + 49, tiles[i].x, tiles[i].y, tiles[i].x + 49, tiles[i].y + 49) && tiles[i].type == 0){
-                        if (p.yv > 0){
-		            p.y = tiles[i].y - 50;
-			    p.yv = 0;
+	            for (int i = 0; i < 50; i++){
+	                if (aabb(p.x, p.y, p.x + 24, p.y + 49, tiles[i].x, tiles[i].y, tiles[i].x + 49, tiles[i].y + 49) && tiles[i].type == 0){
+                            if (p.yv > 0){
+		                p.y = tiles[i].y - 50;
+			        p.yv = 0;
+		            }
+		            else{
+		                p.y = tiles[i].y + 50;
+			        p.yv = 0;
+			        p.fall = 0;
+		            }
 		        }
-		        else{
-		            p.y = tiles[i].y + 50;
+	            }
+
+	            if (ukey == 1 && p.fall == 0)
+		        p.yv = 22;
+
+		    if (p.x + 24 > 799){
+		        p.x = 0;
+		        deletetiles();
+		        deleteenemies();
+		        level++;
+		        switch (level){
+		            case 2: createlevel(level2);
+			    break;
+		            case 3: createlevel(level3);
+			    break;
+		            case 4: createlevel(level4);
+			    break;
+		            case 5: createlevel(level5);
+			    break;
+		            case 6: createlevel(level6);
+			    break;
+		            case 7: createlevel(level7);
+			    break;
+		            case 8: createlevel(level8);
+			    break;
+		            case 9: createlevel(level9);
+			    break;
+		            case 10: createlevel(level10);
+			    break;
+		            case 11: createlevel(level11);
+			    break;
+		            case 12: createlevel(level12);
+			    break;
+		            case 13: createlevel(level13);
+			    break;
+		            case 14: createlevel(level14);
+			    break;
+		            case 15: createlevel(level15);
+			    break;
+		            case 16: createlevel(endlevel);
+			    break;
+		        }
+		    }
+
+		    if (p.x > 400 && level == 16)
+			win = 1;
+	        }
+	        else{
+	            if (p.y >= 0){
+	                p.yv -= 2;
+		        p.y += p.yv;
+		    }
+		    else{
+		        p.lose++;
+		        if (p.lose == 15){
+		            deletetiles();
+			    deleteenemies();
+			    createlevel(level1);
+			    p.x = 0;
+			    p.y = 100;
 			    p.yv = 0;
-			    p.fall = 0;
+			    p.lose = 0;
+			    level = 1;
+			    coins = 0;
+			    coincollect = 0;
+			    coinx = -1;
+			    coiny = -1;
 		        }
 		    }
 	        }
-
-	        if (ukey == 1 && p.fall == 0)
-		    p.yv = 22;
-
-		if (p.x + 24 > 799){
-		    p.x = 0;
-		    deletetiles();
-		    deleteenemies();
-		    level++;
-		    switch (level){
-		        case 2: createlevel(level2);
-			break;
-		        case 3: createlevel(level3);
-			break;
-		        case 4: createlevel(level4);
-			break;
-		        case 5: createlevel(level5);
-			break;
-		        case 6: createlevel(level6);
-			break;
-		        case 7: createlevel(level7);
-			break;
-		        case 8: createlevel(level8);
-			break;
-		        case 9: createlevel(level9);
-			break;
-		        case 10: createlevel(level10);
-			break;
-		        case 11: createlevel(level11);
-			break;
-		        case 12: createlevel(level12);
-			break;
-		        case 13: createlevel(level13);
-			break;
-		        case 14: createlevel(level14);
-			break;
-		        case 15: createlevel(level15);
-			break;
-		        case 16: createlevel(endlevel);
-			break;
-		    }
-		}
 	    }
 	    else{
-	        if (p.y >= 0){
-	            p.yv -= 2;
+	        if (p.timer != 70)
+		    p.timer++;
+		if (p.timer < 30){
+		    p.yv -= 2;
 		    p.y += p.yv;
+		    if (p.y < 150){
+		        p.y = 150;
+			p.yv = 0;
+		    }
 		}
 		else{
-		    p.lose++;
-		    if (p.lose == 15){
-		        deletetiles();
-			deleteenemies();
-			createlevel(level1);
-			p.x = 0;
-			p.y = 100;
-			p.yv = 0;
-			p.lose = 0;
-			level = 1;
-			coins = 0;
-			coincollect = 0;
-			coinx = -1;
-			coiny = -1;
+		    if (p.timer < 45){
+		        p.x += 8;
 		    }
 		}
 	    }
@@ -815,18 +835,35 @@ int main(){
 		    break;
 	    }
 
-            if (p.y >= 0){
-	        if (p.lose == 0){
-		    if (p.fall > 0)
-			blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
-		    else
-			if (p.timer > 0 && p.timer <= 2)
+            if (win == 0){
+	        if (p.y >= 0){
+	            if (p.lose == 0){
+		        if (p.fall > 0)
 			    blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
 		        else
-			    blit(&Buffer, 8, 8, playeridle, p.x - 13, p.y, 0, 1, 8);
+			    if (p.timer > 0 && p.timer <= 2)
+			        blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
+		            else
+		      	        blit(&Buffer, 8, 8, playeridle, p.x - 13, p.y, 0, 1, 8);
+		    }
+		    else
+		        blit(&Buffer, 8, 8, playerlose, p.x - 13, p.y, 0, 1, 8);
+	        }
+	    }
+	    else{
+	        if (p.timer <= 30){
+		    if (p.y > 150)
+		        blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
+		    else
+		      	blit(&Buffer, 8, 8, playeridle, p.x - 13, p.y, 0, 1, 8);
+
 		}
-		else
-		    blit(&Buffer, 8, 8, playerlose, p.x - 13, p.y, 0, 1, 8);
+		else{
+		    if (p.timer == 31 || p.timer == 32 || p.timer == 35 || p.timer == 36 || p.timer == 39 || p.timer == 40 || p.timer == 43 || p.timer == 44)
+		        blit(&Buffer, 8, 8, playerwalk, p.x - 13, p.y, 0, 1, 8);
+		    else
+		      	blit(&Buffer, 8, 8, playeridle, p.x - 13, p.y, 0, 1, 8);
+		}
 	    }
 
 	    blit(&Buffer, 4, 4, coin, 10, 560, 0, 0, 8);
@@ -845,8 +882,11 @@ int main(){
 		break;
 	    }
 
-	    if (level == 16)
-		blit(&Buffer, 14, 18, house, 500, 24, 0, 1, 8);
+	    if (level == 16){
+		blit(&Buffer, 14, 18, house, 500, 150, 0, 1, 8);
+		if (p.timer == 70)
+	            blit(&Buffer, 14, 4, endtext, 200, 200, 1, 1, 8);
+	    }
 	        
 	}
 
